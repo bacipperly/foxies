@@ -159,6 +159,8 @@ function strokesInto(t,x,y,w,h){const st=(S.strokesBy||{})[t];if(!st||!st.length
 function lookAt(x,y,text){const P=player();setTarget(P,x,y);S.speech={who:P,text,t:3.5};}
 function tapFood(f){if(f.n<=0)return;f.n--;snd('crunch');const eater=pick(chars.filter(c=>!c.sleeping));if(eater){eater.happy=.6;floatText(eater.x,eater.y-(eater.kind==='fox'?100:170),'Yum!');}if(food.every(x=>x.n<=0)){toast('All gone! Here comes more food! 🦃');setTimeout(resetFood,1200);}}
 function cake(){if(S.cakeReady){S.cakeReady=false;S.age++;save();toast(`Happy birthday, twins! Now they are ${S.age}! 🎂`,4);}else toast('Happy birthday, twins! 🎂');confetti(420,420,50);snd('yay');guests.forEach(g=>g.happy=3);chars.forEach(c=>c.happy=2);S.speech={who:guests[4],text:'Happy birthday to you! 🎶',t:3.5};}
+function sendLepsHome(){Object.assign(S,{lepCaught:false,lepFriends:false,lepTrapped:false,lepIn:false,lepEscaped:false,overlay:null});leps.length=1;Object.assign(lep,{x:930,y:600,tx:930,ty:600,moving:false});save();snd('jingle');toast('The leprechauns went home to their rainbow! 🌈🍀',4);}
+function resetGame(){if(!(S.resetArm>T)){S.resetArm=T+4;snd('boo');return;}try{localStorage.removeItem('foxies');}catch(e){}location.reload();}
 function switchChar(){S.overlay='start';}
 function choose(id){S.play=id;S.screen='game';S.overlay=null;save();snd('chime');toast(`You are ${NAMES[id]}! Tap the ground to walk.`);}
 
@@ -644,12 +646,17 @@ function drawBar(){ctx.fillStyle='#ffe9d2';ctx.fillRect(0,BAR,W,H-BAR);line(0,BA
 function drawTop(){rr(332,10,360,54,20,'rgba(255,255,255,.92)');txt(S.scene==='trip'&&!S.drive?`At the ${destName(S.dest)}`:`${MONTHS[S.month]} · ${HOLI[S.month]}`,512,37,20);
   // switch character
   circ(48,46,36,'#fff');ctx.save();ctx.beginPath();ctx.arc(48,46,33,0,7);ctx.clip();const fox=S.play==='Isa'||S.play==='Buddy';drawCharAt(S.play||'girl',fox?28:48,fox?118:200,fox?.95:.62);ctx.restore();circ(48,46,36,null);txt('Switch',48,96,13,'#fff');hit(10,8,80,96,switchChar);
+  rr(890,14,56,56,16,'#fff');emo('⚙️',918,42,26);hit(884,8,66,68,()=>{S.overlay='grownups';S.resetArm=0;snd('pop');});
   rr(956,14,56,56,16,'#fff');emo(S.muted?'🔇':'🔊',984,42,26);hit(950,8,68,68,()=>{S.muted=!S.muted;save();unlock();snd('chime');});
   if(S.naughty&&S.task){rr(262,74,500,40,14,'#ffe3e3');txt(`On the naughty list! Santa says: ${S.task[1]}`,512,94,15,'#c92a2a');}
   if(S.toast){const w=Math.min(900,S.toast.s.length*12+60);rr(512-w/2,S.naughty?122:76,w,44,16,'#fff');txt(S.toast.s,512,(S.naughty?122:76)+22,18);}
 }
 function panel(x,y,w,h,title){ctx.fillStyle='rgba(20,15,40,.55)';ctx.fillRect(0,0,W,H);hit(0,0,W,H,()=>{});rr(x,y,w,h,28,'#fff8ef');if(title)txt(title,x+w/2,y+44,30);rr(x+w-64,y+16,48,48,14,'#ffe3e3');txt('✕',x+w-40,y+41,24,'#c92a2a');hit(x+w-70,y+10,60,60,()=>{S.overlay=null;});}
 function drawOverlay(){const o=S.overlay;
+  if(o==='grownups'){panel(212,150,600,440,'Grown-ups');const anyLep=S.lepCaught||S.lepTrapped||S.lepIn;
+    rr(262,230,500,130,20,anyLep?'#d3f9d8':'#f1f3f5');emo('🍀',512,270,36);txt(anyLep?'Send the leprechauns home':'No leprechauns right now',512,325,22,anyLep?INK:'#868e96');if(anyLep)hit(262,230,500,130,sendLepsHome);
+    const armed=S.resetArm>T;rr(262,385,500,130,20,armed?'#ff8787':'#ffe3e3');emo(armed?'⚠️':'🧹',512,425,36);txt(armed?'Tap again to erase everything':'Start over (reset the whole game)',512,480,22,armed?'#fff':'#c92a2a');hit(262,385,500,130,resetGame);
+    txt('Start over clears costumes, the elf, leprechauns, age and month.',512,550,15,'#868e96');return;}
   if(o==='month'){panel(112,90,800,520,'Pick a month');MONTHS.forEach((m,i)=>{const x=142+(i%4)*186,y=160+Math.floor(i/4)*140;rr(x,y,170,120,18,i===S.month?'#ffe066':(i===S.sel?'#e7f5ff':'#fff'));txt(m,x+85,y+42,22);txt(HOLI[i],x+85,y+80,13,'#555');hit(x,y,170,120,()=>{setMonth(i);S.overlay=null;});});}
   else if(o==='costume1'){panel(112,140,800,420,'Who gets a costume?');PETS.forEach(([id,label],i)=>{const x=147+i*150,y=230;rr(x,y,130,200,20,i===S.sel?'#e7f5ff':'#fff');if(id.startsWith('bird'))drawCharAt(id,x+65,y+95,2.2);else drawCharAt(id,x+52,y+150,1.05);txt(label,x+65,y+180,18);hit(x,y,130,200,()=>{S.petPick=id;S.overlay='costume2';S.sel=0;snd('chime');});});}
   else if(o==='costume2'){panel(92,110,840,480,'Pick a costume for '+(PETS.find(p=>p[0]===S.petPick)||['',''])[1]);COSTUMES.forEach(([id,label,ic],i)=>{const x=122+(i%5)*160,y=180+Math.floor(i/5)*190;const cur=(S.costumes[S.petPick]||'none')===id;rr(x,y,145,170,20,cur?'#ffe066':(i===S.sel?'#e7f5ff':'#fff'));emo(ic,x+72,y+62,56);ctx.save();txt(label,x+72,y+135,label.length>12?13:17);ctx.restore();hit(x,y,145,170,()=>applyCostume(id));});}

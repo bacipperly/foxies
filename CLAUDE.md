@@ -22,6 +22,8 @@ A kids' game designed by a kid for her sister Ava. The young designer describes 
   - October: the twins' birthday party with guests, then Halloween.
 - Car trips: tap the car to go to `DESTS` (Fun Park, Museum, Park, Drink Shop, Restaurant). `S.ride` covers swings, the slide, the bench, seats, the Ferris wheel and the roller coaster.
 
+- Grown-ups menu: the ⚙️ button next to the sound button opens `S.overlay='grownups'`. "Send the leprechauns home" (`sendLepsHome()`) clears all leprechaun state. "Start over" (`resetGame()`) needs two taps within 4 seconds, then deletes the `foxies` save and reloads.
+
 ## Rules from the designer
 
 - Foxes are orange, named Isa and Buddy. The birds are blue.
